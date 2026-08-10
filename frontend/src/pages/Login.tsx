@@ -27,7 +27,14 @@ export default function Login() {
         setError('Registration successful! Please login.');
       }
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Authentication failed. Please try again.');
+      const data = err.response?.data;
+      if (data && typeof data === 'object' && !data.detail) {
+        const firstKey = Object.keys(data)[0];
+        const errorMsg = Array.isArray(data[firstKey]) ? data[firstKey][0] : data[firstKey];
+        setError(`${firstKey.charAt(0).toUpperCase() + firstKey.slice(1)}: ${errorMsg}`);
+      } else {
+        setError(data?.detail || 'Authentication failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

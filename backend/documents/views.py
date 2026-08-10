@@ -36,7 +36,7 @@ class DocumentUploadView(APIView):
         except DjangoValidationError as e:
             return Response({"error": str(e.message) if hasattr(e, 'message') else str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
-            return Response({"error": "An error occurred during file upload.", "details": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"error": f"Upload crashed: {str(e)}", "details": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class DocumentCollectionListCreateView(generics.ListCreateAPIView):
     serializer_class = DocumentCollectionSerializer

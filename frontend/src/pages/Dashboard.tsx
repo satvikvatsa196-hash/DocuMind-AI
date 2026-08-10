@@ -7,10 +7,15 @@ export default function Dashboard() {
   const { data: collections } = useQuery({ queryKey: ['collections'], queryFn: docApi.getCollections });
   const { data: sessions } = useQuery({ queryKey: ['sessions'], queryFn: chatApi.getSessions });
 
+  // Safely extract arrays whether Django returns paginated objects {results: []} or raw arrays []
+  const safeDocs = Array.isArray(documents?.results) ? documents.results : (Array.isArray(documents) ? documents : []);
+  const safeCollections = Array.isArray(collections?.results) ? collections.results : (Array.isArray(collections) ? collections : []);
+  const safeSessions = Array.isArray(sessions?.results) ? sessions.results : (Array.isArray(sessions) ? sessions : []);
+
   const stats = [
-    { name: 'Total Documents', value: documents?.length || 0, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-100' },
-    { name: 'Collections', value: collections?.length || 0, icon: Folder, color: 'text-indigo-600', bg: 'bg-indigo-100' },
-    { name: 'Chat Sessions', value: sessions?.results?.length || 0, icon: MessageSquare, color: 'text-purple-600', bg: 'bg-purple-100' },
+    { name: 'Total Documents', value: documents?.count ?? safeDocs.length, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-100' },
+    { name: 'Collections', value: collections?.count ?? safeCollections.length, icon: Folder, color: 'text-indigo-600', bg: 'bg-indigo-100' },
+    { name: 'Chat Sessions', value: sessions?.count ?? safeSessions.length, icon: MessageSquare, color: 'text-purple-600', bg: 'bg-purple-100' },
   ];
 
   return (
@@ -39,7 +44,7 @@ export default function Dashboard() {
       <div className="mt-8 glass-panel rounded-2xl p-6">
         <h3 className="text-lg font-medium text-slate-900 mb-4">Recent Documents</h3>
         <div className="divide-y divide-slate-100">
-          {documents?.slice(0, 5).map((doc: any) => (
+          {safeDocs.slice(0, 5).map((doc: any) => (
             <div key={doc.id} className="py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <FileText className="text-brand-500 h-5 w-5" />
@@ -57,7 +62,7 @@ export default function Dashboard() {
               </span>
             </div>
           ))}
-          {documents?.length === 0 && (
+          {safeDocs.length === 0 && (
             <p className="text-sm text-slate-500 text-center py-4">No documents uploaded yet.</p>
           )}
         </div>

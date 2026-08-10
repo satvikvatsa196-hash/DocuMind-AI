@@ -93,7 +93,7 @@ graph TD
 ### Artificial Intelligence & Database
 - **LangChain** (RAG Orchestration, Text Splitting)
 - **Sentence Transformers** (Embeddings)
-- **OpenAI API** / **Google Gemini API** (LLMs)
+- **OpenAI API** / **Groq API (Llama-3)** (LLMs)
 - **ChromaDB** (Vector Store)
 - **PostgreSQL** (Relational Metadata & Auth Storage)
 
@@ -119,6 +119,7 @@ The easiest way to run DocuMind AI locally is via Docker Compose.
    Create a `.env` file in the root directory:
    ```env
    OPENAI_API_KEY=sk-your-openai-key-here
+   GROQ_API_KEY=gsk-your-groq-key-here # Optional: Use Groq for free, blazing-fast Llama-3 inference!
    ENABLE_OCR=true # Set to false to disable automatic OCR for scanned PDFs
    ```
 
@@ -232,6 +233,9 @@ When `debug=true` is provided (and enabled globally), the API response includes 
 3. **Synchronous Django vs Real-Time Streaming**
    - *Challenge*: Django's WSGI and standard DRF views cannot natively stream asynchronous tokens dynamically without complex workarounds or Daphne.
    - *Solution*: Mounted a dedicated **FastAPI** application directly alongside Django within a combined **Uvicorn ASGI** server. Leveraged `sync_to_async` to securely connect FastAPI's asynchronous streaming generators with Django's synchronous ORM.
+4. **React Streaming State Race Conditions**
+   - *Challenge*: The frontend occasionally appended streamed AI chunks to the user's message if the database history finished loading and overwrote the state while the SSE stream was actively transmitting.
+   - *Solution*: Implemented robust state-updater functions in React that structurally verify the final message role (forcing an 'AI' message block) before appending streamed tokens, entirely bypassing race conditions with the `useQuery` cache.
 
 ---
 

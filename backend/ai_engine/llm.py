@@ -8,9 +8,17 @@ logger = logging.getLogger(__name__)
 
 class LLMService:
     def __init__(self):
-        # We can switch this to ChatGoogleGenerativeAI easily by changing this initialization
-        api_key = os.environ.get("OPENAI_API_KEY", "dummy_key")
-        self.llm = ChatOpenAI(temperature=0.0, openai_api_key=api_key, model_name="gpt-3.5-turbo")
+        groq_api_key = os.environ.get("GROQ_API_KEY", "")
+        if groq_api_key:
+            self.llm = ChatOpenAI(
+                temperature=0.0, 
+                openai_api_key=groq_api_key, 
+                openai_api_base="https://api.groq.com/openai/v1",
+                model_name="llama-3.1-8b-instant"
+            )
+        else:
+            api_key = os.environ.get("OPENAI_API_KEY", "dummy_key")
+            self.llm = ChatOpenAI(temperature=0.0, openai_api_key=api_key, model_name="gpt-3.5-turbo")
 
     def generate_answer(self, question, context_chunks, chat_history=None, is_debug=False):
         if chat_history is None:

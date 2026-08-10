@@ -41,18 +41,21 @@ export default function Chat() {
         setLocalMessages(prev => {
           const newMessages = [...prev];
           const lastIndex = newMessages.length - 1;
-          const lastMsg = { ...newMessages[lastIndex] };
           
-          if (chunk.token) {
-            lastMsg.message += chunk.token;
+          if (lastIndex >= 0 && newMessages[lastIndex].role === 'AI') {
+            const lastMsg = { ...newMessages[lastIndex] };
+            if (chunk.token) lastMsg.message += chunk.token;
+            if (chunk.citations) lastMsg.citations = chunk.citations;
+            if (chunk.retrieved_passages) lastMsg.retrieved_passages = chunk.retrieved_passages;
+            newMessages[lastIndex] = lastMsg;
+          } else {
+            newMessages.push({ 
+              role: 'AI', 
+              message: chunk.token || '', 
+              citations: chunk.citations || [],
+              retrieved_passages: chunk.retrieved_passages || []
+            });
           }
-          if (chunk.citations) {
-            lastMsg.citations = chunk.citations;
-          }
-          if (chunk.retrieved_passages) {
-            lastMsg.retrieved_passages = chunk.retrieved_passages;
-          }
-          newMessages[lastIndex] = lastMsg;
           return newMessages;
         });
       },
@@ -61,6 +64,11 @@ export default function Chat() {
       },
       (err) => {
         console.error("Stream error:", err);
+        setLocalMessages(prev => {
+          const newMessages = [...prev];
+          newMessages[newMessages.length - 1].message = `[Error: ${err.message || 'Stream failed'}]`;
+          return newMessages;
+        });
         setIsStreaming(false);
       }
     );
@@ -106,7 +114,7 @@ export default function Chat() {
             className="rounded-xl border border-slate-200 px-4 py-2 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 shadow-sm"
           >
             <option value="">Search All Documents</option>
-            {collections?.map((col: any) => (
+            {(collections?.results || collections || [])?.map((col: any) => (
               <option key={col.id} value={col.id}>Only {col.name}</option>
             ))}
           </select>

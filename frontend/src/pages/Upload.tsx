@@ -70,7 +70,7 @@ export default function Upload() {
               className="block w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 bg-white/50"
             >
               <option value="">-- No Collection --</option>
-              {collections?.map((col: any) => (
+              {(collections?.results || collections || [])?.map((col: any) => (
                 <option key={col.id} value={col.id}>{col.name}</option>
               ))}
             </select>

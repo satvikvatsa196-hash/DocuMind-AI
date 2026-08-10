@@ -69,7 +69,8 @@ export const chatApi = {
       });
 
       if (!res.ok) {
-        throw new Error('Stream request failed');
+        const errorText = await res.text();
+        throw new Error(`Stream request failed: ${res.status} ${errorText}`);
       }
 
       const reader = res.body?.getReader();

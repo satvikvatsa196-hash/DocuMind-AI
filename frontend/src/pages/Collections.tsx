@@ -89,7 +89,7 @@ export default function Collections() {
         {isLoading ? (
           <p className="text-slate-500">Loading collections...</p>
         ) : (
-          collections?.map((col: any) => (
+          (collections?.results || collections || [])?.map((col: any) => (
             <div key={col.id} className="glass-panel p-6 rounded-2xl hover:shadow-xl transition-shadow cursor-pointer group">
               <div className="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Folder className="text-brand-600" size={24} />
