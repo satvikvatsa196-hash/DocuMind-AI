@@ -1,7 +1,7 @@
 import json
 import asyncio
 from unittest.mock import patch, MagicMock, AsyncMock
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.contrib.auth import get_user_model
 from fastapi.testclient import TestClient
 from chat.fastapi_stream import app
@@ -13,7 +13,7 @@ from ai_engine.retriever import RetrieverService
 
 User = get_user_model()
 
-class FastAPIStreamingTests(TestCase):
+class FastAPIStreamingTests(TransactionTestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="testpassword")
         self.client = TestClient(app)
@@ -23,7 +23,12 @@ class FastAPIStreamingTests(TestCase):
         self.token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
         self.headers = {"Authorization": f"Bearer {self.token}"}
         
-        self.session = ChatSession.objects.create(user=self.user, title="Test Session")
+        self.session = ChatSession.objects.create(user=self.user)
+        self.document = Document.objects.create(
+            uploaded_by=self.user,
+            file_name="doc1.pdf",
+            file_type="pdf",
+        )
         
     @patch('chat.fastapi_stream.RetrieverService.retrieve_context')
     @patch('chat.fastapi_stream.LLMService')

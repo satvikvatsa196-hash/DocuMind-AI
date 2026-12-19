@@ -1,6 +1,6 @@
 import json
 import os
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.contrib.auth import get_user_model
 from fastapi.testclient import TestClient
 from config.asgi import application
@@ -12,7 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 User = get_user_model()
 
-class CeleryWorkflowIntegrationTests(TestCase):
+class CeleryWorkflowIntegrationTests(TransactionTestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="testuser_celery", password="testpassword")
         self.client = TestClient(application)

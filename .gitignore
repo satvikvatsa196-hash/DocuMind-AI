@@ -38,3 +38,6 @@ dist-ssr/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local interview notes
+documind_interview_guide.md

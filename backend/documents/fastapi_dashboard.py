@@ -48,7 +48,7 @@ async def list_documents(
     user=Depends(get_current_user)
 ):
     async def fetch_docs():
-        qs = Document.objects.filter(uploaded_by=user).order_by('-uploaded_at')
+        qs = Document.objects.filter(uploaded_by=user).order_by('-uploaded_at', '-id')
         if status_filter:
             qs = qs.filter(processing_status=status_filter.upper())
             

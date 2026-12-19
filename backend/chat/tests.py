@@ -25,6 +25,8 @@ class ChatQueryTests(TestCase):
     @patch('chat.views.RetrieverService.retrieve_context')
     @patch('chat.views.LLMService.generate_answer')
     def test_query_successful_response(self, mock_generate, mock_retrieve):
+        doc = Document.objects.create(uploaded_by=self.user, file_name="python_doc.txt", file_type="txt")
+
         # Mock Context Retrieval
         mock_retrieve.return_value = [
             {"text": "Python is a programming language.", "metadata": {"source": "python_doc.txt", "page_number": 1}}
@@ -49,7 +51,7 @@ class ChatQueryTests(TestCase):
         self.assertEqual(len(response.data["citations"]), 1)
         self.assertEqual(response.data["citations"][0]["document_name"], "python_doc.txt")
 
-        mock_retrieve.assert_called_once_with("What is Python?", document_ids=None, top_k=5)
+        mock_retrieve.assert_called_once_with("What is Python?", document_ids=[doc.id], top_k=5)
         mock_generate.assert_called_once()
 
     def test_create_chat_session(self):
@@ -71,6 +73,7 @@ class ChatQueryTests(TestCase):
     @patch('chat.views.RetrieverService.retrieve_context')
     @patch('chat.views.LLMService.generate_answer')
     def test_query_with_session_saves_messages(self, mock_generate, mock_retrieve):
+        Document.objects.create(uploaded_by=self.user, file_name="test.txt", file_type="txt")
         session = ChatSession.objects.create(user=self.user)
         
         mock_retrieve.return_value = []
