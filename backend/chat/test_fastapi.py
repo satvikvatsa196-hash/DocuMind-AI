@@ -1,6 +1,8 @@
 import json
 import asyncio
 from unittest.mock import patch, MagicMock, AsyncMock
+from asgiref.sync import SyncToAsync
+from django.db import connections
 from django.test import TransactionTestCase
 from django.contrib.auth import get_user_model
 from fastapi.testclient import TestClient
@@ -14,6 +16,11 @@ from ai_engine.retriever import RetrieverService
 User = get_user_model()
 
 class FastAPIStreamingTests(TransactionTestCase):
+    @classmethod
+    def tearDownClass(cls):
+        SyncToAsync.single_thread_executor.submit(connections.close_all).result()
+        super().tearDownClass()
+
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="testpassword")
         self.client = TestClient(app)

@@ -1,4 +1,6 @@
 import json
+from asgiref.sync import SyncToAsync
+from django.db import connections
 from django.test import TransactionTestCase
 from django.contrib.auth import get_user_model
 from fastapi.testclient import TestClient
@@ -11,6 +13,11 @@ from unittest.mock import patch
 User = get_user_model()
 
 class DocumentDashboardTests(TransactionTestCase):
+    @classmethod
+    def tearDownClass(cls):
+        SyncToAsync.single_thread_executor.submit(connections.close_all).result()
+        super().tearDownClass()
+
     def setUp(self):
         self.user = User.objects.create_user(username="testuser_dash", password="testpassword")
         self.client = TestClient(application)
