@@ -120,9 +120,10 @@ async def stream_chat(request: StreamRequest, user=Depends(get_current_user)):
                     query, document_ids=user_document_ids, top_k=5
                 )
         except Exception as e:
-            logger.error(f"Context retrieval failed: {e}")
+            error_msg = str(e)
+            logger.error(f"Context retrieval failed: {error_msg}")
             async def retrieval_error_response():
-                yield "event: error\ndata: " + json.dumps({"detail": f"Failed to retrieve context: {str(e)}"}) + "\n\n"
+                yield "event: error\ndata: " + json.dumps({"detail": f"Failed to retrieve context: {error_msg}"}) + "\n\n"
             return StreamingResponse(retrieval_error_response(), media_type="text/event-stream")
             
         retrieval_latency = time.time() - retrieval_start
